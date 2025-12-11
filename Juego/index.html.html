@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Escape Room Romántico</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Montserrat:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+--blue:#2f8cff; --blue-soft:#bfe2ff; --pink:#ff5fa3;
+--tile:#6b8bd6; --tile-dark:#4f6bb6;
+--bg1:#a6d4ff; --bg2:#c9e8ff; --bg3:#ffd2ea;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+margin:0;font-family:'Montserrat',sans-serif;color:#12203c;
+background:
+radial-gradient(1200px 700px at 15% 8%, #ffe6f5 0%, transparent 60%),
+radial-gradient(900px 600px at 85% 12%, #d9f0ff 0%, transparent 60%),
+linear-gradient(180deg, var(--bg1) 0%, var(--bg2) 40%, var(--bg3) 100%);
+overflow-x:hidden; image-rendering:pixelated;
+}
+
+/* Brillos */
+.sparkle{position:fixed;pointer-events:none;inset:0;z-index:0}
+.sparkle span{
+position:absolute;width:4px;height:4px;background:#fff;border-radius:50%;
+box-shadow:0 0 12px rgba(255,255,255,.95);
+opacity:.95;animation:twinkle 2.2s infinite ease-in-out;
+}
+@keyframes twinkle{50%{opacity:.25;transform:scale(.7)}}
+
+header{text-align:center;padding:18px 12px;position:relative;z-index:2}
+h1{font-family:'Press Start 2P',cursive;font-size:1.25rem;margin:0;color:#0f1b33;text-shadow:0 2px 0 #fff}
+.world{max-width:1140px;margin:0 auto;padding:12px;position:relative;z-index:2}
+
+/* Plataformas estilo Mario */
+.platforms{display:grid;grid-template-columns:repeat(16,1fr);gap:6px;margin:10px 0 18px}
+.block{
+height:30px;background:linear-gradient(180deg,var(--tile) 0%,var(--tile-dark) 100%);
+border:2px solid #354a85;border-radius:4px;
+box-shadow:inset 0 2px 0 rgba(255,255,255,.4), inset 0 -3px 0 rgba(0,0,0,.2);
+transition:transform .25s ease;
+}
+
+/* HUD */
+.hud{
+display:flex;align-items:center;justify-content:space-between;
+padding:12px 16px;background:rgba(255,255,255,.95);
+border:2px solid var(--blue-soft);border-radius:14px;box-shadow:0 8px 20px rgba(0,0,0,.08);
+}
+.progress{flex:1;margin:0 12px;height:16px;background:#e7f2ff;border:2px solid #9ec7ff;border-radius:10px;position:relative}
+.progress .bar{height:100%;width:0;background:linear-gradient(90deg,var(--pink),var(--blue));transition:width .35s ease}
+.dots{display:flex;gap:8px;margin-left:10px}
+.dot{width:12px;height:12px;border:2px solid #9ec7ff;border-radius:50%;background:#e7f2ff}
+.dot.active{background:#ffd1e8;border-color:var(--pink)}
+.dot.done{background:#9ef0ff;border-color:#2f8cff}
+
+/* Panel preguntas */
+.panel{
+background:rgba(255,255,255,.97);border:2px solid #ffd1e8;border-radius:16px;padding:18px;
+box-shadow:0 12px 28px rgba(0,0,0,.12);
+}
+.q-title{font-family:'Press Start 2P';font-size:.95rem;color:#0e2a52;margin:0 0 10px 0}
+.q-text{min-height:28px;margin:6px 0 12px;color:#173057;font-weight:700;white-space:pre-wrap}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btn{
+padding:12px;border:2px solid var(--pink);background:#fff;border-radius:12px;cursor:pointer;
+font-weight:800;color:#0f1b33;transition:transform .05s ease, background .25s ease, box-shadow .25s ease;
+box-shadow:0 6px 16px rgba(255,95,163,.18);
+}
+.btn:hover{background:#ffe6f2;box-shadow:0 8px 20px rgba(47,140,255,.22)}
+.btn:active{transform:translateY(1px)}
+.hint{
+display:none;margin-top:10px;font-style:italic;background:#fff6fb;color:#5a476b;border-left:4px solid var(--pink);padding:10px;border-radius:10px;
+}
+.fail{
+display:none;margin-top:10px;color:#fff;background:#ff4d6d;border-radius:10px;padding:10px;font-weight:800
+}
+
+/* Puerta y carta */
+.door-wrap{display:none;align-items:center;justify-content:center;gap:12px;margin-top:14px}
+.door{width:190px;height:250px;position:relative;perspective:800px}
+.leaf{position:absolute;top:0;bottom:0;width:50%;background:#5b3a2a;border:3px solid #3a241a;box-shadow:inset 0 0 30px rgba(0,0,0,.3)}
+.leaf.right{left:50%}
+.door.open .leaf.left{animation:openLeft 1.4s ease forwards}
+.door.open .leaf.right{animation:openRight 1.4s ease forwards}
+@keyframes openLeft{to{transform:rotateY(-120deg)}}
+@keyframes openRight{to{transform:rotateY(120deg)}}
+
+.letter{display:none;margin-top:16px}
+.card{
+background:#ffffff;border:2px solid var(--blue);border-radius:16px;padding:20px;max-width:880px;margin:0 auto;
+box-shadow:0 12px 30px rgba(0,0,0,.14);
+}
+.card p{
+line-height:1.65;color:#1b2d4b;white-space:pre-wrap;
+overflow:hidden;border-right:.15em solid var(--pink);
+animation:typing 12s steps(95,end), blink .75s step-end infinite;
+}
+@keyframes typing{from{width:0}to{width:100%}}
+@keyframes blink{from,to{border-color:transparent}50%{border-color:var(--pink)}}
+
+/* Acciones y confeti */
+.actions{display:flex;justify-content:center;gap:12px;margin-top:14px}
+.action{background:linear-gradient(90deg,var(--pink),var(--blue));color:#fff;border:none;border-radius:12px;padding:12px 16px;font-weight:800;cursor:pointer;box-shadow:0 8px 18px rgba(58,160,255,.35)}
+.action.secondary{background:#fff;color:#173057;border:2px solid var(--blue)}
+.confetti{position:fixed;inset:0;pointer-events:none;display:none;z-index:9}
+.confetti .piece{position:absolute;width:8px;height:14px;opacity:.95;transform:rotate(0deg)}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="sparkle" id="sparkle"></div>
+<header><h1>Escape Room</h1></header>
+
+<div class="world">
+<!-- Fila superior de bloques -->
+<div class="platforms" id="levelTop">
+<div class="block"></div><div class="block"></div><div class="block"></div><div class="block"></div>
+<div class="block"></div><div class="block"></div><div class="block"></div><div class="block"></div>
+<div class="block"></div><div class="block"></div><div class="block"></div><div class="block"></div>
+<div class="block"></div><div class="block"></div><div class="block"></div><div class="block"></div>
+</div>
+
+<div class="hud">
+<div><strong>Fallos:</strong> <span id="fails">0</span>/1</div>
+<div class="progress"><div class="bar" id="bar"></div></div>
+<div class="dots" id="dots"></div>
+</div>
+
+<div class="panel">
+<h3 class="q-title">Pregunta <span id="qnum">1</span>/10</h3>
+<div class="q-text" id="qtext"></div>
+<div class="choices" id="choices"></div>
+<div class="hint" id="hint"></div>
+<div class="fail" id="failmsg">Segunda equivocación. Fin del juego. Pulsa “Reiniciar”.</div>
+
+<div class="door-wrap" id="doorWrap">
+<div class="door" id="door">
+<div class="leaf left"></div><div class="leaf right"></div>
+</div>
+<button class="action" onclick="openDoor()">Abrir puerta</button>
+</div>
+
+<div class="letter" id="letter">
+<div class="card">
+<p id="letterText">
+Se nota que has puesto mucho interés a mis platicas sin sentido Jejej, en estas 11 semanas veo que me has prestado atención y me has conocido bastante, y te amo mucho por eso. Muchas gracias por jugar y te has ganado esta pequeña cartita que sirve para recordarte que no me importa lo que pase, siempre te querré a mi lado, siempre estaré para ti y nunca perderás este apoyo que tienes. Se que han sido días difíciles y que no estas en tu 100% pero si algún día necesitas hablar con alguien o simplemente olvidarte de tus problemas tienes a una Sophya que te contara una anécdota random o simplemente te escuchara con atención. Gracias por estas 11 semanas, que sean muchas más. Te amo un mundo con cariño, Sophy. Pd: premio 2: muchos abrazos y besos cuando te vea ❤️.
+</p>
+</div>
+<div class="actions">
+<button class="action secondary" onclick="resetGame()">Reiniciar</button>
+<button class="action" onclick="launchConfetti()">Celebrar 🎉</button>
+</div>
+</div>
+</div>
+
+<!-- Fila inferior de bloques (progreso visual) -->
+<div class="platforms" id="levelBottom">
+<div class="block"></div><div class="block"></div><div class="block"></div><div class="block"></div>
+<div class="block"></div><div class="block"></div><div class="block"></div><div class="block"></div>
+<div class="block"></div><div class="block"></div><div class="block"></div><div class="block"></div>
+<div class="block"></div><div class="block"></div><div class="block"></div><div class="block"></div>
+</div>
+
+<div class="actions"><button class="action secondary" onclick="resetGame()">Reiniciar</button></div>
+</div>
+
+<div class="confetti" id="confetti"></div>
+
+<script>
+// Brillos
+const sp = document.getElementById('sparkle');
+for(let i=0;i<240;i++){
+const s=document.createElement('span');
+s.style.left=Math.random()*100+'vw';
+s.style.top=Math.random()*100+'vh';
+s.style.animationDelay=(Math.random()*2)+'s';
+sp.appendChild(s);
+}
+
+// Preguntas y pistas
+const questions = [
+{text:'¿Cuándo es mi cumpleaños?', choices:['A) 30 de mayo','B) 28 de mayo','C) 25 de mayo','D) 26 de mayo'], correct:3, hint:'Empieza con un 2.'},
+{text:'¿Cuál es mi flor favorita?', choices:['A) Margarita','B) Flor de Jamaica','C) Rosas','D) Lirios'], correct:1, hint:'Tiene el nombre de un país.'},
+{text:'¿Cuántos dientes me faltan?', choices:['A) wtf Sophya no te falta ninguno','B) 1','C) 2','D) 4'], correct:2, hint:'Es algo congénito, es un número par.'},
+{text:'¿Cuál es mi color favorito?', choices:['A) Azul','B) Verde','C) Morado','D) Rosado'], correct:0, hint:'Mira al cielo, ¿qué ves?'},
+{text:'¿Cuál es mi Spiderman favorito?', choices:['A) Miles morales','B) Gwen stacy','C) Hobbie Brown','D) Pavitr Prabakah'], correct:3, hint:'¿Té chai? Chai significa té.'},
+{text:'¿Cuál es mi película favorita?', choices:['A) Rio','B) Los increíbles','C) Y…¿Dónde están las rubias?','D) ¿Como perder a un hombre en 10 días?'], correct:1, hint:'Es la primera película de Pixar en hablar sobre humanos.'},
+{text:'¿Cuál era la raza de mi primer perro?', choices:['A) Border collie','B) chihuahua','C) Golden Retriever','D) Bulldog Inglés'], correct:2, hint:'Tu me das muchas vibras de…'},
+{text:'¿Dónde me gustaría que me lo pidieras?', choices:['A) en un bosque en San Antonio','B) en una playa en río chico','C) en un picnic en el laguito','D) en un restaurante de sushi en las mercedes'], correct:0, hint:'Lo he dicho muchas veces, no hay pista.'},
+{text:'¿Cuál es mi comida favorita?', choices:['A) hamburguesas','B) pizza','C) arroz chino','D) sushi'], correct:3, hint:'No hay pista.'},
+{text:'¿De quién estoy perdidamente enamorada?', choices:['A) tu','B) tu','C) tu','D) todas las anteriores'], correct:3, hint:'¿EN SERIO? ¿PISTA?'}
+];
+
+// Estado
+let idx=0, usedMistake=false, gameOver=false;
+const qnum=document.getElementById('qnum');
+const qtext=document.getElementById('qtext');
+const choicesEl=document.getElementById('choices');
+const hintEl=document.getElementById('hint');
+const failEl=document.getElementById('failmsg');
+const barEl=document.getElementById('bar');
+const dotsEl=document.getElementById('dots');
+
+// Dots progreso
+function buildDots(){
+dotsEl.innerHTML='';
+for(let i=0;i<questions.length;i++){
+const d=document.createElement('div');
+d.className='dot'+(i===idx?' active':'')+(i<idx?' done':'');
+dotsEl.appendChild(d);
+}
+}
+
+// Progreso en bloques inferiores
+function buildLevelProgress(level){
+const blocks = document.querySelectorAll('#levelBottom .block');
+const filled = Math.round((level/questions.length)*blocks.length);
+blocks.forEach((blk,i)=>{
+blk.style.filter = i<filled ? 'brightness(1.25) saturate(1.2)' : 'none';
+blk.style.transform = i<filled ? 'translateY(-2px)' : 'none';
+});
+}
+
+// Efecto escribir pregunta
+function typeQuestion(text){
+qtext.textContent='';
+let i=0;
+(function step(){ if(i<=text.length){ qtext.textContent=text.slice(0,i++); setTimeout(step,16);} })();
+}
+
+// Render de pregunta
+function render(){
+const q=questions[idx];
+qnum.textContent=(idx+1);
+typeQuestion(q.text);
+choicesEl.innerHTML='';
+hintEl.style.display='none';
+failEl.style.display='none';
+
+q.choices.forEach((c,i)=>{
+const b=document.createElement('button');
+b.className='btn';
+b.textContent=c;
+b.onclick=()=>answer(i);
+choicesEl.appendChild(b);
+});
+
+barEl.style.width=((idx)/questions.length)*100+'%';
+buildDots();
+buildLevelProgress(idx);
+}
+
+// Responder
+function answer(choiceIndex){
+if(gameOver) return;
+const q=questions[idx];
+const correct=(choiceIndex===q.correct);
+
+if(correct){
+idx++;
+if(idx>=questions.length){
+finishSequence();
+}else{
+render();
+}
+}else{
+if(!usedMistake){
+usedMistake=true;
+document.getElementById('fails').textContent='1';
+hintEl.textContent=q.hint;
+hintEl.style.display='block';
+}else{
+gameOver=true;
+failEl.style.display='block';
+}
+}
+buildDots();
+buildLevelProgress(idx);
+}
+
+// Final: puerta y carta
+function finishSequence(){
+barEl.style.width='100%';
+buildDots();
+buildLevelProgress(questions.length);
+document.getElementById('doorWrap').style.display='flex';
+}
+
+function openDoor(){
+document.getElementById('door').classList.add('open');
+setTimeout(()=>{
+document.getElementById('letter').style.display='block';
+launchConfetti();
+}, 1100);
+}
+
+function resetGame(){
+idx=0; usedMistake=false; gameOver=false;
+document.getElementById('fails').textContent='0';
+document.getElementById('doorWrap').style.display='none';
+document.getElementById('letter').style.display='none';
+document.getElementById('door').classList.remove('open');
+render();
+}
+
+// Confeti
+function launchConfetti(){
+const c=document.getElementById('confetti'); c.innerHTML=''; c.style.display='block';
+const colors=['#ff5fa3','#2f8cff','#ffd166','#9ef0ff','#ff9fd1'];
+for(let i=0;i<280;i++){
+const p=document.createElement('div'); p.className='piece';
+p.style.left=Math.random()*100+'vw'; p.style.top=(-10+Math.random()*10)+'vh';
+p.style.background=colors[i%colors.length];
+p.style.animation=`fall ${2.6+Math.random()*1.4}s ease-in forwards`;
+c.appendChild(p);
+}
+setTimeout(()=>c.style.display='none', 4800);
+}
+
+// Iniciar
+render();
+</script>
+</body>
+</html>
